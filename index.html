@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Price Range Slider - Modern JS Version</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        .range-slider {
+            position: relative;
+            width: 100%;
+            height: 6px;
+            background: #e2e8f0;
+            border-radius: 5px;
+        }
+
+        .slider-track {
+            position: absolute;
+            height: 100%;
+            background: #f43f5e;
+            border-radius: 5px;
+            z-index: 1;
+        }
+
+        input[type="range"] {
+            position: absolute;
+            width: 100%;
+            height: 6px;
+            background: none;
+            pointer-events: none;
+            -webkit-appearance: none;
+            appearance: none;
+            top: 50%;
+            transform: translateY(-50%);
+            z-index: 2;
+        }
+
+        input[type="range"]::-webkit-slider-thumb {
+            height: 24px;
+            width: 24px;
+            border-radius: 50%;
+            border: 2px solid #fff;
+            background: #fff;
+            box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1);
+            pointer-events: auto;
+            -webkit-appearance: none;
+            cursor: pointer;
+            position: relative;
+            z-index: 3;
+        }
+
+        input[type="range"]::-moz-range-thumb {
+            height: 24px;
+            width: 24px;
+            border-radius: 50%;
+            border: 2px solid #fff;
+            background: #fff;
+            box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1);
+            pointer-events: auto;
+            cursor: pointer;
+        }
+
+        input[type="range"]:focus {
+            outline: none;
+        }
+
+        .handle-label {
+            position: absolute;
+            top: -35px;
+            transform: translateX(-50%);
+            background: #1e1b4b;
+            color: white;
+            padding: 2px 8px;
+            border-radius: 6px;
+            font-size: 12px;
+            font-weight: 600;
+            white-space: nowrap;
+            pointer-events: none;
+        }
+
+        .handle-label::after {
+            content: "";
+            position: absolute;
+            bottom: -4px;
+            left: 50%;
+            transform: translateX(-50%);
+            border-left: 4px solid transparent;
+            border-right: 4px solid transparent;
+            border-top: 4px solid #1e1b4b;
+        }
+    </style>
+</head>
+<body class="bg-slate-50 flex items-center justify-center min-h-screen p-4">
+
+    <div class="bg-white p-8 rounded-3xl shadow-xl w-full max-w-md border border-slate-100">
+        <h2 class="text-2xl font-bold text-slate-800 mb-12 text-center">Price range slide</h2>
+        
+        <div class="relative h-10 flex items-center mb-10">
+            <div class="range-slider">
+                <div id="slider-track" class="slider-track"></div>
+            </div>
+            
+            <div id="floating-label-left" class="handle-label">0</div>
+            <div id="floating-label-right" class="handle-label">0</div>
+
+            <input type="range" id="input-left" min="0" max="5000" value="700" step="1">
+            <input type="range" id="input-right" min="0" max="5000" value="3000" step="1">
+        </div>
+
+        <div class="grid grid-cols-2 gap-4">
+            <div>
+                <label class="block text-sm font-semibold text-slate-500 mb-2">Min Price</label>
+                <div class="flex items-center border-2 border-slate-200 rounded-xl overflow-hidden focus-within:border-indigo-600 transition-colors">
+                    <span class="pl-4 pr-2 text-indigo-950 font-bold">$</span>
+                    <input type="number" id="num-min" value="700" class="w-full py-3 pr-4 outline-none font-semibold text-slate-700">
+                </div>
+            </div>
+            <div>
+                <label class="block text-sm font-semibold text-slate-500 mb-2">Max Price</label>
+                <div class="flex items-center border-2 border-slate-200 rounded-xl overflow-hidden focus-within:border-indigo-600 transition-colors">
+                    <span class="pl-4 pr-2 text-indigo-950 font-bold">$</span>
+                    <input type="number" id="num-max" value="3000" class="w-full py-3 pr-4 outline-none font-semibold text-slate-700">
+                </div>
+            </div>
+        </div>
+
+        <button class="w-full mt-8 bg-indigo-950 text-white font-bold py-4 rounded-xl hover:bg-indigo-900 transition-all shadow-lg active:scale-[0.98]">
+            Apply Filters
+        </button>
+    </div>
+
+    <script>
+        const thanhKeoTrai = document.getElementById("input-left");
+        const thanhKeoPhai = document.getElementById("input-right");
+        
+        const oNhapSoMin = document.getElementById("num-min");
+        const oNhapSoMax = document.getElementById("num-max");
+        
+        const thanhMauDo = document.getElementById("slider-track");
+        const nhanSoTrai = document.getElementById("floating-label-left");
+        const nhanSoPhai = document.getElementById("floating-label-right");
+
+        const giaTriLonNhat = 5000; 
+        const khoangCachToiThieu = 50;
+
+        function capNhatGiaoDien() {
+            let giaTriMin = parseInt(thanhKeoTrai.value);
+            let giaTriMax = parseInt(thanhKeoPhai.value);
+
+            let phanTramTrai = (giaTriMin / giaTriLonNhat) * 100;
+            let phanTramPhai = (giaTriMax / giaTriLonNhat) * 100;
+
+            thanhMauDo.style.left = phanTramTrai + "%";
+            thanhMauDo.style.right = (100 - phanTramPhai) + "%";
+
+            nhanSoTrai.style.left = phanTramTrai + "%";
+            nhanSoTrai.textContent = "$" + giaTriMin;
+
+            nhanSoPhai.style.left = phanTramPhai + "%";
+            nhanSoPhai.textContent = "$" + giaTriMax;
+
+            oNhapSoMin.value = giaTriMin;
+            oNhapSoMax.value = giaTriMax;
+        }
+
+        function khiKeoThanhTrai() {
+            let min = parseInt(thanhKeoTrai.value);
+            let max = parseInt(thanhKeoPhai.value);
+
+            if (min > max - khoangCachToiThieu) {
+                thanhKeoTrai.value = max - khoangCachToiThieu;
+            }
+            capNhatGiaoDien();
+        }
+
+        function khiKeoThanhPhai() {
+            let min = parseInt(thanhKeoTrai.value);
+            let max = parseInt(thanhKeoPhai.value);
+
+            if (max < min + khoangCachToiThieu) {
+                thanhKeoPhai.value = min + khoangCachToiThieu;
+            }
+            capNhatGiaoDien();
+        }
+
+        function khiThayDoiONhapMin() {
+            let giaTriMoi = parseInt(oNhapSoMin.value);
+            let giaTriPhai = parseInt(thanhKeoPhai.value);
+
+            if (isNaN(giaTriMoi) || giaTriMoi < 0) {
+                giaTriMoi = 0;
+            }
+            if (giaTriMoi > giaTriPhai - khoangCachToiThieu) {
+                giaTriMoi = giaTriPhai - khoangCachToiThieu;
+            }
+
+            thanhKeoTrai.value = giaTriMoi;
+            capNhatGiaoDien();
+        }
+
+        function khiThayDoiONhapMax() {
+            let giaTriMoi = parseInt(oNhapSoMax.value);
+            let giaTriTrai = parseInt(thanhKeoTrai.value);
+
+            if (isNaN(giaTriMoi) || giaTriMoi > giaTriLonNhat) {
+                giaTriMoi = giaTriLonNhat;
+            }
+            if (giaTriMoi < giaTriTrai + khoangCachToiThieu) {
+                giaTriMoi = giaTriTrai + khoangCachToiThieu;
+            }
+
+            thanhKeoPhai.value = giaTriMoi;
+            capNhatGiaoDien();
+        }
+
+        thanhKeoTrai.oninput = khiKeoThanhTrai;
+        thanhKeoPhai.oninput = khiKeoThanhPhai;
+        
+        oNhapSoMin.onchange = khiThayDoiONhapMin;
+        oNhapSoMax.onchange = khiThayDoiONhapMax;
+
+        capNhatGiaoDien();
+    </script>
+</body>
+</html>
